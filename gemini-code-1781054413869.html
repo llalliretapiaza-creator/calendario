@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing Hub & Content Calendar Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+        }
+        /* Custom scrollbar para estética Premium */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',
+                            panel: '#1e293b',
+                            accent: '#a855f7', /* Purple 500 */
+                            neon: '#10b981' /* Emerald 500 */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <header class="bg-brand-panel border-b border-slate-700/50 px-6 py-4 flex justify-between items-center sticky top-0 z-40">
+        <div class="flex items-center space-x-3">
+            <div class="bg-gradient-to-tr from-purple-600 to-emerald-500 p-2 rounded-lg">
+                <i data-lucide="calendar-range" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">MARKETHUB</h1>
+                <p class="text-xs text-slate-400">Content Calendar & ROI Suite</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4">
+            <button onclick="openModal()" class="flex items-center space-x-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white px-4 py-2 rounded-lg font-medium text-sm transition-all shadow-lg shadow-purple-500/10">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Nueva Campaña</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="flex flex-1 flex-col lg:flex-row">
+        
+        <aside class="w-full lg:w-64 bg-brand-panel p-6 border-r border-slate-700/50 space-y-6 flex-shrink-0">
+            <div>
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Filtrar por Plataforma</h3>
+                <div class="space-y-2" id="platform-filters">
+                    <label class="flex items-center space-x-3 p-2 rounded-md hover:bg-slate-800 cursor-pointer transition">
+                        <input type="checkbox" value="Instagram" checked class="filter-checkbox rounded text-purple-600 focus:ring-purple-500 bg-slate-900 border-slate-700 h-4 w-4">
+                        <span class="text-sm flex items-center gap-2"><i data-lucide="instagram" class="w-4 h-4 text-pink-500"></i> Instagram</span>
+                    </label>
+                    <label class="flex items-center space-x-3 p-2 rounded-md hover:bg-slate-800 cursor-pointer transition">
+                        <input type="checkbox" value="TikTok" checked class="filter-checkbox rounded text-purple-600 focus:ring-purple-500 bg-slate-900 border-slate-700 h-4 w-4">
+                        <span class="text-sm flex items-center gap-2"><i data-lucide="music-2" class="w-4 h-4 text-cyan-400"></i> TikTok</span>
+                    </label>
+                    <label class="flex items-center space-x-3 p-2 rounded-md hover:bg-slate-800 cursor-pointer transition">
+                        <input type="checkbox" value="LinkedIn" checked class="filter-checkbox rounded text-purple-600 focus:ring-purple-500 bg-slate-900 border-slate-700 h-4 w-4">
+                        <span class="text-sm flex items-center gap-2"><i data-lucide="linkedin" class="w-4 h-4 text-blue-500"></i> LinkedIn</span>
+                    </label>
+                    <label class="flex items-center space-x-3 p-2 rounded-md hover:bg-slate-800 cursor-pointer transition">
+                        <input type="checkbox" value="YouTube" checked class="filter-checkbox rounded text-purple-600 focus:ring-purple-500 bg-slate-900 border-slate-700 h-4 w-4">
+                        <span class="text-sm flex items-center gap-2"><i data-lucide="youtube" class="w-4 h-4 text-red-500"></i> YouTube</span>
+                    </label>
+                    <label class="flex items-center space-x-3 p-2 rounded-md hover:bg-slate-800 cursor-pointer transition">
+                        <input type="checkbox" value="Facebook" checked class="filter-checkbox rounded text-purple-600 focus:ring-purple-500 bg-slate-900 border-slate-700 h-4 w-4">
+                        <span class="text-sm flex items-center gap-2"><i data-lucide="facebook" class="w-4 h-4 text-blue-600"></i> Facebook</span>
+                    </label>
+                </div>
+            </div>
+
+            <hr class="border-slate-700/50">
+
+            <div>
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Importancia</h3>
+                <div class="space-y-2" id="priority-filters">
+                    <label class="flex items-center space-x-3 p-2 rounded-md hover:bg-slate-800 cursor-pointer transition">
+                        <input type="checkbox" value="Alta" checked class="filter-checkbox rounded text-purple-600 focus:ring-purple-500 bg-slate-900 border-slate-700 h-4 w-4">
+                        <span class="text-sm flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Alta</span>
+                    </label>
+                    <label class="flex items-center space-x-3 p-2 rounded-md hover:bg-slate-800 cursor-pointer transition">
+                        <input type="checkbox" value="Media" checked class="filter-checkbox rounded text-purple-600 focus:ring-purple-500 bg-slate-900 border-slate-700 h-4 w-4">
+                        <span class="text-sm flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Media</span>
+                    </label>
+                    <label class="flex items-center space-x-3 p-2 rounded-md hover:bg-slate-800 cursor-pointer transition">
+                        <input type="checkbox" value="Baja" checked class="filter-checkbox rounded text-purple-600 focus:ring-purple-500 bg-slate-900 border-slate-700 h-4 w-4">
+                        <span class="text-sm flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Baja</span>
+                    </label>
+                </div>
+            </div>
+
+            <hr class="border-slate-700/50">
+
+            <div>
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Mes de Planificación</h3>
+                <select id="month-selector" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-200 focus:outline-none focus:border-purple-500">
+                    </select>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-6 space-y-6 overflow-y-auto">
+            
+            <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                <div class="xl:col-span-3 grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-brand-panel p-4 rounded-xl border border-slate-700/40 shadow-sm">
+                        <p class="text-xs text-slate-400 font-medium">Presupuesto Total</p>
+                        <p class="text-2xl font-bold mt-1 text-white" id="kpi-budget">$0</p>
+                    </div>
+                    <div class="bg-brand-panel p-4 rounded-xl border border-slate-700/40 shadow-sm">
+                        <p class="text-xs text-slate-400 font-medium">Alcance Estimado</p>
+                        <p class="text-2xl font-bold mt-1 text-purple-400" id="kpi-reach">0</p>
+                    </div>
+                    <div class="bg-brand-panel p-4 rounded-xl border border-slate-700/40 shadow-sm">
+                        <p class="text-xs text-slate-400 font-medium">CTR Promedio</p>
+                        <p class="text-2xl font-bold mt-1 text-emerald-400" id="kpi-ctr">0%</p>
+                    </div>
+                    <div class="bg-brand-panel p-4 rounded-xl border border-slate-700/40 shadow-sm">
+                        <p class="text-xs text-slate-400 font-medium">ROI Proyectado Medio</p>
+                        <p class="text-2xl font-bold mt-1 text-cyan-400" id="kpi-roi">0%</p>
+                    </div>
+                </div>
+
+                <div class="bg-brand-panel p-5 rounded-xl border border-slate-700/40 flex flex-col justify-between h-[320px]">
+                    <h3 class="text-sm font-semibold text-slate-300 mb-2">Esfuerzo / Presupuesto por Plataforma</h3>
+                    <div class="relative flex-1 flex items-center justify-center min-h-0">
+                        <canvas id="chartPlatforms"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-brand-panel p-5 rounded-xl border border-slate-700/40 flex flex-col justify-between h-[320px] xl:col-span-2">
+                    <h3 class="text-sm font-semibold text-slate-300 mb-2">Impresiones Proyectadas vs Engagement</h3>
+                    <div class="relative flex-1 min-h-0">
+                        <canvas id="chartMetrics"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-brand-panel p-6 rounded-xl border border-slate-700/40">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-base font-bold text-slate-200 flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-5 h-5 text-purple-500"></i>
+                        Calendario de Contenidos: <span id="calendar-month-year" class="text-white"></span>
+                    </h2>
+                    <span class="text-xs bg-slate-800 text-slate-400 px-3 py-1 rounded-full border border-slate-700">Haz clic en un día para programar</span>
+                </div>
+
+                <div class="grid grid-cols-7 gap-2 text-center text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                    <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+                </div>
+
+                <div class="grid grid-cols-7 gap-2" id="calendar-grid">
+                    </div>
+            </section>
+
+            <section class="bg-brand-panel rounded-xl border border-slate-700/40 overflow-hidden">
+                <div class="p-5 border-b border-slate-700/50 flex justify-between items-center">
+                    <h3 class="text-sm font-semibold text-slate-200">Métricas Detalladas y ROI Analítico</h3>
+                    <span class="text-xs text-slate-400">Total campañas en lista activa: <span id="campaign-count" class="text-white font-bold">0</span></span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-900/50 text-xs uppercase text-slate-400 border-b border-slate-700/50">
+                            <tr>
+                                <th class="px-6 py-3">Campaña / Plataforma</th>
+                                <th class="px-6 py-3">Importancia</th>
+                                <th class="px-6 py-3">Alcance (Reach)</th>
+                                <th class="px-6 py-3">CTR (%)</th>
+                                <th class="px-6 py-3">Conversiones</th>
+                                <th class="px-6 py-3">Presupuesto</th>
+                                <th class="px-6 py-3">ROI</th>
+                                <th class="px-6 py-3 text-right">Estado / Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="metrics-table-body" class="divide-y divide-slate-800">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="campaign-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-brand-panel border border-slate-700 rounded-xl w-full max-w-lg overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-200">
+            <div class="p-5 border-b border-slate-700/60 flex justify-between items-center bg-slate-900/40">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="text-purple-500 w-5 h-5"></i> Programar Nueva Campaña
+                </h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="campaign-form" class="p-6 space-y-4 text-sm" onsubmit="saveCampaign(event)">
+                <input type="hidden" id="form-day">
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Nombre de la Campaña</label>
+                    <input type="text" id="form-title" required placeholder="Ej: Black Friday Launch" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-purple-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Plataforma</label>
+                        <select id="form-platform" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-purple-500">
+                            <option value="Instagram">Instagram</option>
+                            <option value="TikTok">TikTok</option>
+                            <option value="LinkedIn">LinkedIn</option>
+                            <option value="YouTube">YouTube</option>
+                            <option value="Facebook">Facebook</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Prioridad</label>
+                        <select id="form-priority" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-purple-500">
+                            <option value="Alta">Alta</option>
+                            <option value="Media">Media</option>
+                            <option value="Baja">Baja</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Presupuesto ($)</label>
+                        <input type="number" id="form-budget" required min="1" value="500" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Alcance Est.</label>
+                        <input type="number" id="form-reach" required min="1" value="25000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">CTR (%)</label>
+                        <input type="number" id="form-ctr" required step="0.1" min="0" value="3.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-purple-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Conversiones Est.</label>
+                        <input type="number" id="form-conv" required min="0" value="120" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">ROI Proyectado (%)</label>
+                        <input type="number" id="form-roi" required min="0" value="180" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-purple-500">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end space-x-3 border-t border-slate-700/60">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition font-medium">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-medium shadow-lg shadow-emerald-500/10">Agendar Campaña</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA LAYER ---
+        const MONTH_NAMES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        let currentDate = new Date();
+        let selectedMonth = currentDate.getMonth();
+        let selectedYear = currentDate.getFullYear();
+
+        // Icon Map para inyección limpia
+        const platformIcons = {
+            'Instagram': 'instagram',
+            'TikTok': 'music-2',
+            'LinkedIn': 'linkedin',
+            'YouTube': 'youtube',
+            'Facebook': 'facebook'
+        };
+
+        const platformColors = {
+            'Instagram': 'text-pink-500 bg-pink-500/10 border-pink-500/30',
+            'TikTok': 'text-cyan-400 bg-cyan-400/10 border-cyan-400/30',
+            'LinkedIn': 'text-blue-500 bg-blue-500/10 border-blue-500/30',
+            'YouTube': 'text-red-500 bg-red-500/10 border-red-500/30',
+            'Facebook': 'text-blue-600 bg-blue-600/10 border-blue-600/30'
+        };
+
+        // Dummy Data Inicial Pre-cargada
+        let campaigns = [
+            { id: 1, title: 'Lanzamiento Colección Verano', platform: 'Instagram', priority: 'Alta', budget: 1200, reach: 85000, ctr: 4.2, conv: 340, roi: 210, date: '', day: 5, completed: false },
+            { id: 2, title: 'Challenge Viral - Producto X', platform: 'TikTok', priority: 'Alta', budget: 2500, reach: 310000, ctr: 5.8, conv: 890, roi: 340, date: '', day: 12, completed: false },
+            { id: 3, title: 'Lead Gen: B2B SaaS Ebook', platform: 'LinkedIn', priority: 'Media', budget: 800, reach: 18000, ctr: 2.9, conv: 110, roi: 145, date: '', day: 19, completed: true },
+            { id: 4, title: 'Review Profundo de Producto', platform: 'YouTube', priority: 'Baja', budget: 1500, reach: 45000, ctr: 7.1, conv: 230, roi: 190, date: '', day: 24, completed: false },
+            { id: 5, title: 'Retargeting Ofertas Flash', platform: 'Facebook', priority: 'Media', budget: 600, reach: 29000, ctr: 3.1, conv: 190, roi: 260, date: '', day: 28, completed: false }
+        ];
+
+        // Inicializar las fechas de la data dummy para que correspondan al mes y año actuales dinámicamente
+        campaigns.forEach(c => {
+            c.date = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(c.day).padStart(2, '0')}`;
+        });
+
+        // Instancias de Gráficos Globales
+        let chart1Instance = null;
+        let chart2Instance = null;
+
+        // --- LIFECYCLE INITIALIZATION ---
+        document.addEventListener("DOMContentLoaded", () => {
+            populateMonthSelector();
+            setupFilters();
+            renderDashboard();
+            lucide.createIcons();
+        });
+
+        function populateMonthSelector() {
+            const selector = document.getElementById('month-selector');
+            selector.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                let opt = document.createElement('option');
+                opt.value = i;
+                opt.text = `${MONTH_NAMES[i]} ${selectedYear}`;
+                opt.selected = i === selectedMonth;
+                selector.appendChild(opt);
+            }
+            selector.addEventListener('change', (e) => {
+                selectedMonth = parseInt(e.target.value);
+                // Re-mapear fechas de datos dummy si cambia de mes para pruebas fluidas
+                campaigns.forEach(c => {
+                    c.date = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(c.day).padStart(2, '0')}`;
+                });
+                renderDashboard();
+            });
+        }
+
+        function setupFilters() {
+            const checkboxes = document.querySelectorAll('.filter-checkbox');
+            checkboxes.forEach(cb => cb.addEventListener('change', renderDashboard));
+        }
+
+        // --- FILTER ENGINE ---
+        function getFilteredCampaigns() {
+            const allowedPlatforms = Array.from(document.querySelectorAll('#platform-filters input:checked')).map(cb => cb.value);
+            const allowedPriorities = Array.from(document.querySelectorAll('#priority-filters input:checked')).map(cb => cb.value);
+
+            return campaigns.filter(c => {
+                const campaignDate = new Date(c.date + 'T00:00:00'); // Evitar desfase de zona horaria
+                const matchesMonth = campaignDate.getMonth() === selectedMonth && campaignDate.getFullYear() === selectedYear;
+                const matchesPlatform = allowedPlatforms.includes(c.platform);
+                const matchesPriority = allowedPriorities.includes(c.priority);
+                return matchesMonth && matchesPlatform && matchesPriority;
+            });
+        }
+
+        // --- MAIN RENDER ORCHESTRATOR ---
+        function renderDashboard() {
+            const activeData = getFilteredCampaigns();
+
+            updateKPIs(activeData);
+            renderCalendar(activeData);
+            renderMetricsTable(activeData);
+            renderCharts(activeData);
+            
+            document.getElementById('campaign-count').innerText = activeData.length;
+            lucide.createIcons();
+        }
+
+        // --- KPI UPDATE LOGIC ---
+        function updateKPIs(data) {
+            const totalBudget = data.reduce((sum, c) => sum + Number(c.budget), 0);
+            const totalReach = data.reduce((sum, c) => sum + Number(c.reach), 0);
+            const avgCtr = data.length ? (data.reduce((sum, c) => sum + Number(c.ctr), 0) / data.length).toFixed(2) : 0;
+            const avgRoi = data.length ? (data.reduce((sum, c) => sum + Number(c.roi), 0) / data.length).toFixed(0) : 0;
+
+            document.getElementById('kpi-budget').innerText = `$${totalBudget.toLocaleString()}`;
+            document.getElementById('kpi-reach').innerText = totalReach.toLocaleString();
+            document.getElementById('kpi-ctr').innerText = `${avgCtr}%`;
+            document.getElementById('kpi-roi').innerText = `${avgRoi}%`;
+        }
+
+        // --- CALENDAR ENGINE ---
+        function renderCalendar(activeCampaigns) {
+            const grid = document.getElementById('calendar-grid');
+            const monthYearTitle = document.getElementById('calendar-month-year');
+            grid.innerHTML = '';
+
+            monthYearTitle.innerText = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
+
+            // Calcular días del mes
+            const firstDayIndex = new Date(selectedYear, selectedMonth, 1).getDay();
+            const totalDays = new Date(selectedYear, selectedMonth + 1, 0).getDate();
+
+            // Rellenar días vacíos del mes anterior
+            for (let i = 0; i < firstDayIndex; i++) {
+                let emptyCell = document.createElement('div');
+                emptyCell.className = "bg-slate-900/20 border border-slate-800/40 rounded-lg min-h-[90px]";
+                grid.appendChild(emptyCell);
+            }
+
+            // Crear días reales del mes
+            for (let day = 1; day <= totalDays; day++) {
+                let dayCell = document.createElement('div');
+                dayCell.className = "bg-slate-900/60 border border-slate-700/30 rounded-lg p-1.5 min-h-[95px] flex flex-col justify-between transition hover:border-slate-600 group relative cursor-pointer";
+                dayCell.setAttribute('onclick', `handleDayClick(${day}, event)`);
+
+                // Header del día
+                let dayHeader = document.createElement('div');
+                dayHeader.className = "text-xs font-bold text-slate-500 group-hover:text-purple-400 transition mb-1";
+                dayHeader.innerText = day;
+                dayCell.appendChild(dayHeader);
+
+                // Tarjetas de campañas para este día
+                let dayCampaignsContainer = document.createElement('div');
+                dayCampaignsContainer.className = "space-y-1 flex-1 overflow-y-auto max-h-[75px]";
+
+                const dayString = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayCampList = activeCampaigns.filter(c => c.date === dayString);
+
+                dayCampList.forEach(camp => {
+                    let campCard = document.createElement('div');
+                    let priorityColor = 'border-l-2 border-l-emerald-500';
+                    if (camp.priority === 'Alta') priorityColor = 'border-l-2 border-l-rose-500';
+                    if (camp.priority === 'Media') priorityColor = 'border-l-2 border-l-amber-500';
+
+                    campCard.className = `text-[10px] p-1 rounded bg-slate-800/90 border border-slate-700/60 ${priorityColor} flex flex-col justify-between truncate ${camp.completed ? 'opacity-40 line-through' : ''}`;
+                    campCard.title = `${camp.title} [${camp.platform}]`;
+                    
+                    campCard.innerHTML = `
+                        <div class="font-medium text-slate-200 truncate flex items-center gap-1">
+                            <i data-lucide="${platformIcons[camp.platform]}" class="w-2.5 h-2.5 inline-block text-slate-400"></i>
+                            ${camp.title}
+                        </div>
+                    `;
+                    dayCampaignsContainer.appendChild(campCard);
+                });
+
+                dayCell.appendChild(dayCampaignsContainer);
+                grid.appendChild(dayCell);
+            }
+            lucide.createIcons();
+        }
+
+        // --- TABLE ENGINE ---
+        function renderMetricsTable(data) {
+            const tbody = document.getElementById('metrics-table-body');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-500">Ninguna campaña coincide con los filtros aplicados.</td></tr>`;
+                return;
+            }
+
+            data.forEach(camp => {
+                let tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-800/30 transition duration-150";
+
+                let badgeColor = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+                if (camp.priority === 'Alta') badgeColor = "bg-rose-500/10 text-rose-400 border-rose-500/20";
+                if (camp.priority === 'Media') badgeColor = "bg-amber-500/10 text-amber-400 border-amber-500/20";
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-medium text-white flex items-center space-x-3">
+                        <span class="p-1.5 rounded border ${platformColors[camp.platform]}">
+                            <i data-lucide="${platformIcons[camp.platform]}" class="w-4 h-4"></i>
+                        </span>
+                        <div class="truncate max-w-[180px]">
+                            <p class="font-semibold text-sm ${camp.completed ? 'line-through text-slate-500' : ''}">${camp.title}</p>
+                            <p class="text-xs text-slate-400">Día planificado: ${camp.day}</p>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="text-xs px-2.5 py-0.5 rounded-full border ${badgeColor}">${camp.priority}</span>
+                    </td>
+                    <td class="px-6 py-4 font-mono text-xs">${camp.reach.toLocaleString()}</td>
+                    <td class="px-6 py-4 font-mono text-xs text-emerald-400">${camp.ctr}%</td>
+                    <td class="px-6 py-4 font-mono text-xs">${camp.conv.toLocaleString()}</td>
+                    <td class="px-6 py-4 font-mono text-xs">$${camp.budget.toLocaleString()}</td>
+                    <td class="px-6 py-4 font-mono text-xs text-purple-400 font-bold">${camp.roi}%</td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="toggleComplete(${camp.id})" class="text-xs px-3 py-1 rounded border ${camp.completed ? 'bg-purple-500/20 text-purple-300 border-purple-500/40' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white hover:border-slate-500'} transition">
+                            ${camp.completed ? 'Completado ✓' : 'Marcar Listo'}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        // --- VISUAL CHARTS GRAPHICS LAYER (CHART.JS) ---
+        function renderCharts(data) {
+            // -- PROCESAMIENTO CHART 1 (Dona por plataformas) --
+            const platformCounts = { 'Instagram': 0, 'TikTok': 0, 'LinkedIn': 0, 'YouTube': 0, 'Facebook': 0 };
+            data.forEach(c => { if(platformCounts[c.platform] !== undefined) platformCounts[c.platform] += Number(c.budget); });
+
+            const chart1Labels = Object.keys(platformCounts);
+            const chart1Values = Object.values(platformCounts);
+
+            if (chart1Instance) chart1Instance.destroy();
+            
+            // CORREGIDO: .getContext('2d') en lugar de '2documentD'
+            const canvas1 = document.getElementById('chartPlatforms');
+            if(canvas1) {
+                const ctx1 = canvas1.getContext('2d');
+                chart1Instance = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: chart1Labels,
+                        datasets: [{
+                            data: chart1Values,
+                            backgroundColor: ['#ec4899', '#22d3ee', '#3b82f6', '#ef4444', '#2563eb'],
+                            borderWidth: 2,
+                            borderColor: '#1e293b'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } }
+                        }
+                    }
+                });
+            }
+
+            // -- PROCESAMIENTO CHART 2 (Impresiones vs Engagement) --
+            const chart2Labels = data.map(c => c.title.length > 12 ? c.title.substring(0,12)+'...' : c.title);
+            const impressionsValues = data.map(c => c.reach);
+            const engagementValues = data.map(c => Math.round(c.reach * (c.ctr / 100)));
+
+            if (chart2Instance) chart2Instance.destroy();
+            
+            const canvas2 = document.getElementById('chartMetrics');
+            if(canvas2) {
+                const ctx2 = canvas2.getContext('2d');
+                chart2Instance = new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: chart2Labels,
+                        datasets: [
+                            {
+                                label: 'Alcance / Impresiones',
+                                data: impressionsValues,
+                                backgroundColor: 'rgba(168, 85, 247, 0.6)',
+                                borderColor: '#a855f7',
+                                borderWidth: 1,
+                                borderRadius: 4,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Interacciones Est. (Engagement)',
+                                data: engagementValues,
+                                backgroundColor: 'rgba(16, 185, 129, 0.6)',
+                                borderColor: '#10b981',
+                                borderWidth: 1,
+                                borderRadius: 4,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                            y: { 
+                                type: 'linear', 
+                                display: true, 
+                                position: 'left',
+                                grid: { color: 'rgba(71, 85, 105, 0.15)' }, 
+                                ticks: { color: '#94a3b8', font: { size: 10 } } 
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                grid: { display: false },
+                                ticks: { color: '#94a3b8', font: { size: 10 } }
+                            }
+                        },
+                        plugins: {
+                            legend: { position: 'top', labels: { color: '#94a3b8', font: { size: 11 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // --- INTERACTIVITY FUNCTIONS ---
+        function toggleComplete(id) {
+            const index = campaigns.findIndex(c => c.id === id);
+            if(index !== -1) {
+                campaigns[index].completed = !campaigns[index].completed;
+                renderDashboard();
+            }
+        }
+
+        function handleDayClick(day, event) {
+            if(event.target.closest('.overflow-y-auto > div')) return;
+            openModal(day);
+        }
+
+        // --- MODAL SYSTEM WRAPPERS ---
+        function openModal(day = null) {
+            document.getElementById('campaign-form').reset();
+            const targetDay = day ? day : new Date().getDate();
+            document.getElementById('form-day').value = targetDay;
+            document.getElementById('campaign-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('campaign-modal').classList.add('hidden');
+        }
+
+        function saveCampaign(e) {
+            e.preventDefault();
+            
+            const day = parseInt(document.getElementById('form-day').value);
+            const title = document.getElementById('form-title').value;
+            const platform = document.getElementById('form-platform').value;
+            const priority = document.getElementById('form-priority').value;
+            const budget = parseFloat(document.getElementById('form-budget').value);
+            const reach = parseInt(document.getElementById('form-reach').value);
+            const ctr = parseFloat(document.getElementById('form-ctr').value);
+            const conv = parseInt(document.getElementById('form-conv').value);
+            const roi = parseInt(document.getElementById('form-roi').value);
+
+            const generatedDate = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+            const newCampaign = {
+                id: Date.now(),
+                title,
+                platform,
+                priority,
+                budget,
+                reach,
+                ctr,
+                conv,
+                roi,
+                date: generatedDate,
+                day,
+                completed: false
+            };
+
+            campaigns.push(newCampaign);
+            closeModal();
+            renderDashboard();
+        }
+    </script>
+</body>
+</html>
